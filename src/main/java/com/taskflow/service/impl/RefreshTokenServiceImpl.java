@@ -3,6 +3,7 @@ package com.taskflow.service.impl;
 import com.taskflow.entity.RefreshToken;
 import com.taskflow.entity.User;
 import com.taskflow.exception.ResourceNotFoundException;
+import com.taskflow.exception.UnauthorizedException;
 import com.taskflow.repository.RefreshTokenRepository;
 import com.taskflow.service.RefreshTokenService;
 import lombok.RequiredArgsConstructor;
@@ -75,7 +76,7 @@ public class RefreshTokenServiceImpl
         if (refreshToken.getExpiryDate()
                 .isBefore(Instant.now())) {
 
-            throw new RuntimeException(
+            throw new UnauthorizedException(
                     "Refresh token expired"
             );
         }

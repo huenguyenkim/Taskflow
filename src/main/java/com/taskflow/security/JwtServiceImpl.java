@@ -5,6 +5,8 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.security.Key;
@@ -16,16 +18,32 @@ import java.util.function.Function;
 public class JwtServiceImpl implements JwtService {
 
     /**
-     * Khóa bí mật phải dài tối thiểu 256 bit
+     * Khóa bí mật JWT, đọc từ biến môi trường JWT_SECRET (không hardcode).
+     * Phải dài tối thiểu 256 bit (32 bytes) khi decode Base64.
      */
-    private static final String SECRET_KEY =
-            "YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXphYmNkZWYxMjM0NTY=";
+    @Value("${jwt.secret}")
+    private String secretKey;
 
     /**
      * 24 giờ
      */
     private static final long JWT_EXPIRATION =
             1000 * 60 * 60 * 24;
+
+    @PostConstruct
+    public void init() {
+        if (secretKey == null || secretKey.isBlank()) {
+            throw new IllegalStateException(
+                    "JWT secret (jwt.secret) must be configured via JWT_SECRET env var"
+            );
+        }
+        byte[] keyBytes = Decoders.BASE64.decode(secretKey);
+        if (keyBytes.length < 32) {
+            throw new IllegalStateException(
+                    "JWT secret must be at least 256 bits (32 bytes) when Base64-decoded"
+            );
+        }
+    }
 
     @Override
     public String generateToken(String email) {
@@ -128,13 +146,13 @@ public class JwtServiceImpl implements JwtService {
     }
 
     /**
-     * Chuyển SECRET_KEY thành Key
+     * Chuyển secret key từ cấu hình thành Key ký JWT
      */
     private Key getSigningKey() {
 
         byte[] keyBytes =
                 Decoders.BASE64.decode(
-                        SECRET_KEY
+                        secretKey
                 );
 
         return Keys.hmacShaKeyFor(

@@ -9,6 +9,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import com.taskflow.exception.AiServiceException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AuthenticationException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -121,7 +124,57 @@ public class GlobalExceptionHandler {
                 .body(response);
     }
 
-    // 6. Unexpected errors: HTTP 500
+    // 6. Authentication failed: HTTP 401
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<Map<String, Object>>
+    handleAuthenticationException(AuthenticationException ex) {
+
+        Map<String, Object> response = createResponse(
+                HttpStatus.UNAUTHORIZED,
+                "Unauthorized",
+                ex.getMessage()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(response);
+    }
+
+    // 7. Access denied: HTTP 403
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Map<String, Object>>
+    handleAccessDeniedException(AccessDeniedException ex) {
+
+        Map<String, Object> response = createResponse(
+                HttpStatus.FORBIDDEN,
+                "Forbidden",
+                ex.getMessage()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(response);
+    }
+
+    // 8. AI service error: HTTP 502 Bad Gateway
+    @ExceptionHandler(AiServiceException.class)
+    public ResponseEntity<Map<String, Object>>
+    handleAiServiceException(AiServiceException ex) {
+
+        logger.error("AI service error", ex);
+
+        Map<String, Object> response = createResponse(
+                HttpStatus.BAD_GATEWAY,
+                "AI Service Error",
+                ex.getMessage()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_GATEWAY)
+                .body(response);
+    }
+
+    // 9. Unexpected errors: HTTP 500
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>>
     handleException(Exception ex) {

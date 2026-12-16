@@ -6,11 +6,7 @@ import com.taskflow.dto.response.TaskResponse;
 
 import org.springframework.data.domain.Page;
 
-import java.util.List;
-
 public interface TaskService {
-
-    List<TaskResponse> getAllTasks();
 
     Page<TaskResponse> getTasks(
             int page,

@@ -49,6 +49,10 @@
 - Docker
 - Docker Compose
 - Maven Wrapper
+- Spring Boot Actuator (health, info)
+- GitHub Actions CI (build, test, docker build)
+- Spring Boot Actuator (health, info)
+- GitHub Actions CI (build, test, docker build)
 
 ---
 
@@ -90,9 +94,9 @@
 | ORM | Spring Data JPA, Hibernate |
 | Authentication | JWT + Refresh Token |
 | Documentation | Swagger / OpenAPI 3 |
-| DevOps | Docker, Docker Compose |
+| DevOps | Docker, Docker Compose, GitHub Actions CI |
 | Build Tool | Maven |
-| Utilities | Lombok, Jakarta Validation API |
+| Utilities | Lombok, Jakarta Validation API, Spring Boot Actuator, Spring AI |
 
 ---
 
@@ -386,6 +390,20 @@ http://localhost:8080/swagger-ui/index.html
 | POST | /api/auth/login |
 | POST | /api/auth/refresh-token |
 
+### Actuator (Monitoring)
+
+| Method | Endpoint |
+|----------|----------|
+| GET | /actuator/health (port 8081) |
+| GET | /actuator/info (port 8081) |
+
+### AI (Smart Task Generator & Task Assistant)
+
+| Method | Endpoint | Description |
+|----------|----------|-------------|
+| POST | /api/ai/generate-tasks | Sinh goi y task tu mo ta tu nhien bang Spring AI (OpenAI/Gemini) |
+| POST | /api/ai/chat | Chat voi AI Task Assistant (tool calling: getMyTasks, getOverdueTasks, getTaskStatistics, searchTasks, createTask, updateTaskStatus) |
+
 ### Users
 
 | Method | Endpoint |
@@ -536,15 +554,44 @@ screenshots/swagger-ui.png
 
 ---
 
+## 🔧 Environment Variables
+
+| Variable | Description | Default | Required |
+|----------|-------------|---------|----------|
+| `JWT_SECRET` | Base64-encoded JWT signing key (min 256 bits) | — | **Yes** |
+| `DB_USERNAME` | MySQL username | `root` | No |
+| `DB_PASSWORD` | MySQL password | `123456` | No |
+| `MYSQL_ROOT_PASSWORD` | MySQL root password (Docker) | `123456` | No |
+| `MYSQL_DATABASE` | MySQL database name (Docker) | `taskflow` | No |
+| `AI_API_KEY` | OpenAI/Gemini API key | — | **Yes** (for AI feature) |
+| `AI_BASE_URL` | AI provider base URL | `https://api.openai.com/v1` | No |
+| `AI_MODEL` | OpenAI model name | `gpt-3.5-turbo` | No |
+| `AI_TEMPERATURE` | Temperature (0-1) | `0.7` | No |
+| `AI_MAX_TOKENS` | Max tokens per response | `2000` | No |
+| `AI_TIMEOUT_MS` | Request timeout in ms | `30000` | No |
+| `AI_REQUEST_LIMIT_PER_USER_PER_HOUR` | AI request limit per user per hour | `10` | No |
+
+> ⚠️ Never hardcode `JWT_SECRET`, `AI_API_KEY`, or database credentials in source code. Set them via environment variables or secret manager (Railway variables, GitHub Secrets, etc.).
+
 ## 🔮 Future Improvements
 
 - [ ] React Frontend (Vite + Tailwind CSS)
 - [ ] Email Notification Service
 - [ ] File Attachments
 - [ ] Redis Caching
-- [ ] CI/CD Pipeline (GitHub Actions)
 - [ ] Kubernetes Deployment
 - [ ] Dashboard & Analytics
+- [x] Spring AI Integration (Smart Task Generator - POST /api/ai/generate-tasks)
+- [x] AI Task Assistant (Tool Calling - POST /api/ai/chat)
+  - Tools: getMyTasks, getOverdueTasks, getTaskStatistics, searchTasks, createTask, updateTaskStatus
+  - Security: user identity from SecurityContext, ownership verification, confirmation for mutations
+- [x] RAG Knowledge Assistant (POST /api/ai/rag/query)
+  - Document upload với chunking và embedding
+  - Similarity search cosine
+  - LLM answer với grounding (trích dẫn nguồn)
+  - Enforce document ownership (chỉ user có thể truy vấn tài liệu của chính mình)
+- [ ] Testcontainers for integration tests
+- [ ] Flyway database migrations
 
 ---
 

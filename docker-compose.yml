@@ -6,8 +6,8 @@ services:
     restart: always
 
     environment:
-      MYSQL_ROOT_PASSWORD: 123456
-      MYSQL_DATABASE: taskflow
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:123456}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:taskflow}
 
     ports:
       - "3306:3306"
@@ -28,6 +28,7 @@ services:
 
     ports:
       - "8080:8080"
+      - "8081:8081"
 
     depends_on:
       mysql:
@@ -35,11 +36,22 @@ services:
 
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/taskflow?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: 123456
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:root}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:123456}
+      JWT_SECRET: ${JWT_SECRET:dev-insecure-do-not-use-in-production}
 
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_JPA_SHOW_SQL: "true"
+
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
+      MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS: always
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      start-period: 40s
+      retries: 3
 
 volumes:
   mysql_data:
